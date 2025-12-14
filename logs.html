@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" 
+          content="width=device-width, 
+                   initial-scale=1,
+                   shrink-to-fit=no" />
+    <link rel="stylesheet" 
+          href=
+"https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" />
+    <title>Predict</title>
+</head>
+
+<style>
+    .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.card {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 20px;
+    width: 300px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+}
+
+.card h2 {
+    font-size: 20px;
+    margin: 0;
+}
+
+.card p {
+    margin: 10px 0;
+}
+
+</style>
+
+<body>
+    <h1 class="text-success text-center">
+        Softwrd AI
+    </h1>
+
+    <div class="container m-5">
+        <form id="myForm" action="domain>/logs/">
+            <label for="startDate">Start Date:</label>
+            <input type="text" id="startDate" name="startDate" required>
+            <br>
+            <label for="endDate">End Date:</label>
+            <input type="text" id="endDate" name="endDate" required>
+            <br>
+            <button type="submit" onsubmit="postData()">Submit</button>
+        </form>
+        <p id="responseMessage"></p>
+    </div>
+
+    <div class="container mt-5">
+    </div>
+
+
+    <script>
+        // fetch('http://localhost:8000/logs/', {
+        // method: 'GET',
+        // headers: {
+        //     'Content-Type': 'text/plain',
+        //     'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdHJpbmciLCJleHAiOjE3NjU3MDkxNzZ9.FWkKBa8v3OEowC-g0Y1ZDD2KIkuEi0sc5C1aVTN05ko',
+        // }
+        // })
+        // .then(response => {
+        //     const data = response.json();
+        //     return data
+        // })
+        // .then(data => console.log(data));
+    
+    function postData(data){
+        console.logs({data});
+    }
+    
+    async function fetchData() {
+        try {
+            const response = await fetch('http://localhost:8000/logs/', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdHJpbmciLCJleHAiOjE3NjU3MTM0NDN9.4rFOaLGGrZer0tUqs4DSUbBlzpYOFPVJSuevywWMbqA',
+            }
+        });
+            const data = await response.json();
+            console.log({data});
+            return data;
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+        }
+
+    async function renderData() {
+    const container = document.querySelector('.container');
+    const data = await fetchData();
+
+    if (!data) {
+        return;
+    }
+
+    data.forEach(item => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+
+        const title = document.createElement('h2');
+        title.textContent = item.input_data;
+
+        const prediction = document.createElement('p');
+        prediction.textContent = item.prediction;
+
+        const token = document.createElement('p');
+        token.textContent = item.token;
+
+        const timestamp = document.createElement('p');
+        timestamp.textContent = item.created_at;
+
+        card.appendChild(title);
+        card.appendChild(prediction);
+        card.appendChild(token);
+        card.appendChild(timestamp);
+        container.appendChild(card);
+    });
+}
+
+// Call the renderData function to display data
+renderData();
+    </script>
+
+
+
+<script>
+
+    // Select the form element
+const myForm = document.getElementById('myForm');
+
+// Add an event listener for the 'submit' event
+myForm.addEventListener('submit', async function (event) {
+    // 1. Prevent the browser's default form submission behavior (which causes a page reload)
+    event.preventDefault();
+
+    // 2. Collect the form data
+    const formData = new FormData(this);
+
+    // Optional: Convert formData to a JSON object if your API expects JSON
+    // The FormData object can be sent directly, but many APIs prefer JSON
+    const jsonObject = Object.fromEntries(formData.entries());
+    const jsonString = JSON.stringify(jsonObject);
+
+    // 3. Send the data to your backend API using the Fetch API
+    try {
+        const response = await fetch('http://localhost:8000/logs/', {
+            method: 'GET', // Use the POST method for sending data
+            headers: {
+                // Set the Content-Type header if sending JSON
+                'Content-Type': 'application/json' 
+            },
+            body: jsonString // Attach the data (use jsonString or formData directly)
+        });
+
+        // 4. Handle the response from the server
+        if (response.ok) {
+            const result = await response.json();
+            console.log('Success:', result);
+            alert('Form submitted successfully!');
+            // You can add further actions here (e.g., redirecting, clearing the form)
+        } else {
+            console.error('Submission failed:', response.status, response.statusText);
+            alert('There was an error submitting the form.');
+        }
+    } catch (error) {
+        // Handle network errors
+        console.error('Error:', error);
+        alert('A network error occurred. Please try again.');
+    }
+});
+
+</script>
+
+
+
+
+</body>
+</html>
+
